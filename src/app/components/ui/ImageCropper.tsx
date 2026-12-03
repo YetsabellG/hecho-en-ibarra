@@ -12,9 +12,15 @@ export default function ImageCropper({ file, onCrop }: Props) {
   const [y, setY] = useState(50);
 
   useEffect(() => {
-    const url = URL.createObjectURL(file);
-    setSrc(url);
-    return () => URL.revokeObjectURL(url);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") setSrc(reader.result);
+    };
+    reader.readAsDataURL(file);
+    return () => {
+      reader.onload = null;
+      if (reader.readyState === FileReader.LOADING) reader.abort();
+    };
   }, [file]);
 
   useEffect(() => {

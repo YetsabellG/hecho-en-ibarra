@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
 import { getUser } from "../../../services/auth";
@@ -12,6 +12,19 @@ import {
 import type { ProductStatus } from "../../../services/product";
 import FileDropzone from "../../../components/ui/FileDropzone";
 
+function subscribeToLocation(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+}
+
+function getItemTypeFromLocation(): "product" | "service" {
+  return new URLSearchParams(window.location.search).get("tipo") === "servicio" ? "service" : "product";
+}
+
+function getServerItemType(): "product" | "service" {
+  return "product";
+}
+
 export default function NewProductPage() {
   const router = useRouter();
 
@@ -22,8 +35,7 @@ export default function NewProductPage() {
   const [image, setImage] = useState<File | null>(null);
 const [category, setCategory] = useState("");
 const [status, setStatus] = useState<ProductStatus>("available");
-  const [itemType, setItemType] = useState<"product" | "service">("product");
-  useEffect(() => { setItemType(new URLSearchParams(window.location.search).get("tipo") === "servicio" ? "service" : "product"); }, []);
+  const itemType = useSyncExternalStore(subscribeToLocation, getItemTypeFromLocation, getServerItemType);
 
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
