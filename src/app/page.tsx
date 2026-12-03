@@ -9,21 +9,27 @@ import Events from "./components/events/Events";
 import Plans from "./components/plans/Plans";
 import About from "./components/about/About";
 import Footer from "./components/footer/Footer";
+import { supabase } from "./lib/supabase";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const { data } = await supabase.from("businesses").select("category");
+  const categories = Array.from(new Set((data || []).map((business) => business.category?.trim()).filter((category): category is string => Boolean(category)))).sort((a, b) => a.localeCompare(b, "es"));
+
   return (
     <>
       <Header />
       <Hero />
       <LiveStats />
-      <Categories />
+      <Categories categories={categories} />
       <Featured />
       <Recent />
       <Promotions />
       <Events />
       <Plans />
-<About />
-<Footer />
+      <About />
+      <Footer />
     </>
   );
 }
